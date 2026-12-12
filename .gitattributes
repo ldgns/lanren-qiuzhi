@@ -1,0 +1,9 @@
+# Windows 批处理必须是 CRLF：LF 的 .cmd 在 cmd.exe 里会被截断成半行，
+# 报「不是内部或外部命令」，看起来像脚本坏了。
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# 图标和图片按二进制处理，避免被当成文本改写
+*.ico binary
+*.png binary

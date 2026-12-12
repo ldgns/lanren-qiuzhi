@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "job_name": "",
+  "job_requirements": "",
+  "required_signals": [],
+  "preferred_signals": [],
+  "recent_months": 24,
+  "fit_checks": {
+    "position_keywords": [],
+    "engagement_keywords": [],
+    "availability_keywords": [],
+    "location_keywords": [],
+    "salary_max_k": null
+  },
+  "followup": {
+    "enabled": false,
+    "message": "",
+    "send_after": "MANUAL_APPROVAL",
+    "requires_manual_confirmation": true
+  },
+  "timing": {
+    "detail_review_wait_seconds": 0.0,
+    "post_manual_greeting_wait_seconds": 1.5,
+    "pacing_short_range": [
+      2.0,
+      4.5
+    ],
+    "pacing_long_range": [
+      3.0,
+      6.0
+    ]
+  },
+  "auto_greet": {
+    "enabled": false,
+    "max_per_run": 0,
+    "verify_seconds": 8.0,
+    "require_ai": true
+  },
+  "target_filters": {
+    "skills": [],
+    "majors": [],
+    "educations": [],
+    "extra": [],
+    "skills_enabled": true,
+    "majors_enabled": true,
+    "educations_enabled": true
+  },
+  "school_gate": {
+    "enabled": false,
+    "tiers": [
+      "985",
+      "211",
+      "QS100"
+    ],
+    "degrees": [
+      "本科",
+      "硕士"
+    ],
+    "mode": "highest"
+  }
+}

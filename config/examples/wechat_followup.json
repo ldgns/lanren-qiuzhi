@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "messages": [],
+  "pick_mode": "random",
+  "fixed_index": 1,
+  "gap_seconds": [
+    3,
+    6
+  ],
+  "daily_limit": 25
+}

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>岗位完整信息 · 懒人求职</title>
+<link rel="icon" type="image/svg+xml" href="./brand.svg" />
+<link rel="stylesheet" href="./appearance.css" />
+<script src="./appearance.js"></script>
+<style>
+  :root { --radius: 14px; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 14px; line-height: 1.6;
+    padding: 26px 28px 60px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: .01em; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .actions { display: flex; gap: 9px; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .btn {
+    border: 1px solid var(--line); background: var(--panel-strong); color: var(--text);
+    border-radius: 10px; padding: 8px 14px; font-family: inherit; font-size: 12.5px; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    transition: background-color .2s, border-color .2s, color .2s;
+  }
+  .btn:hover { background: var(--selection); border-color: var(--line-strong); color: var(--cyan); }
+  .btn.primary { background: var(--cyan); color: var(--on-primary); border-color: var(--cyan); font-weight: 700; }
+  .btn.ghost:hover { background: color-mix(in srgb, var(--rose) 7%, var(--panel-strong)); color: var(--rose); }
+
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .stat {
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 15px;
+    background: var(--panel-strong);
+    min-width: 106px;
+  }
+  .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; margin-top: 3px; }
+  .stat span { color: var(--faint); font-size: 11.5px; }
+  .stat.perfect b { color: var(--lime); }
+  .stat.comprehensive b { color: var(--cyan); }
+  .stat.uncertain b { color: var(--amber); }
+  .stat.unfit b { color: var(--rose); }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chip {
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px;
+    font-size: 12px; color: var(--muted); cursor: pointer; background: var(--panel-strong);
+  }
+  .chip:hover { border-color: var(--line-strong); color: var(--cyan); }
+  .chip.active { border-color: var(--line-strong); color: var(--cyan); background: var(--selection); }
+
+  .card {
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-strong);
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .card-head { padding: 16px 20px 13px; border-bottom: 1px solid var(--line); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+  .job-title { font-size: 16.5px; font-weight: 700; letter-spacing: .01em; }
+  .job-meta { color: var(--muted); font-size: 12.5px; margin-top: 5px; }
+  .job-meta .salary { color: var(--amber); font-weight: 600; }
+  .badge {
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .badge.PERFECT { color: var(--lime); }
+  .badge.COMPREHENSIVE { color: var(--cyan); }
+  .badge.UNCERTAIN { color: var(--amber); }
+  .badge.UNFIT { color: var(--rose); }
+  .badge:not(.EMPTY), .status-pill:is(.queued, .pending, .unverified, .applied, .contacted) {
+    background: color-mix(in srgb, currentColor 7%, var(--panel-strong));
+    border-color: color-mix(in srgb, currentColor 23%, var(--panel-strong));
+  }
+  .badge.EMPTY { color: var(--muted); background: var(--surface-soft); border-color: var(--line); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { font-size: 11.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 7px; padding: 2px 8px; }
+
+  .card-body { padding: 14px 20px 18px; display: grid; gap: 14px; }
+  .block-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; letter-spacing: .02em; }
+  .reason { font-size: 13.5px; color: var(--text); }
+
+  .dims { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .dim {
+    border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px;
+  }
+  .dim em { font-style: normal; color: var(--faint); font-size: 11.5px; }
+  .dim b { font-size: 11.5px; font-family: var(--mono); }
+  .MATCH { color: var(--lime); }
+  .PARTIAL { color: var(--amber); }
+  .UNKNOWN, .NONE { color: var(--faint); }
+  .CONFLICT { color: var(--rose); }
+
+  ul.list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
+  ul.list li { margin: 3px 0; }
+  .list a { color: var(--cyan); overflow-wrap: anywhere; }
+  .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; margin: 0; font-size: 12.5px; }
+  .facts dt { color: var(--faint); }
+  .facts dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+  .suggest { border-left: 2px solid var(--line-strong); background: var(--selection); padding: 9px 13px; border-radius: 0 9px 9px 0; font-size: 12.5px; color: var(--text); }
+
+  details { border-top: 1px dashed var(--line); padding-top: 10px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+  .jd { margin-top: 10px; white-space: pre-wrap; color: var(--muted); font-size: 12.5px; max-height: 320px; overflow: auto; }
+
+  .card-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 20px; border-top: 1px solid var(--line); background: var(--surface-soft);
+  }
+  .foot-left { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: var(--muted); font-size: 11.5px; }
+  .foot-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .status-pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .status-pill.queued, .status-pill.pending, .status-pill.unverified { color: var(--amber); }
+  .status-pill.applied, .status-pill.contacted { color: var(--lime); }
+
+  .empty {
+    border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--panel-strong);
+    padding: 46px 24px; text-align: center; color: var(--faint); font-size: 13px;
+  }
+  .notice {
+    margin-bottom: 16px; padding: 11px 14px; border-left: 2px solid color-mix(in srgb, var(--amber) 42%, var(--panel-strong));
+    background: color-mix(in srgb, var(--amber) 7%, var(--panel-strong)); border-radius: 0 9px 9px 0;
+    color: var(--muted); font-size: 12px; line-height: 1.7;
+  }
+  .notice b { color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>岗位完整信息</h1>
+      <div class="sub">查看各岗位的胜任依据、入场条件、薪资作息、公司核查和投递建议。</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="refreshBtn" type="button">刷新</button>
+      <a class="btn" href="/console" target="_blank" rel="noopener">打开控制台</a>
+    </div>
+  </header>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="stats" id="stats"></div>
+  <div class="filters" id="filters"></div>
+  <div id="cards"></div>
+</div>
+
+<script src="./job-details.js"></script>
+<script>
+(function () {
+  var LEVEL_TEXT = {
+    PERFECT: '完美符合',
+    COMPREHENSIVE: '综合符合',
+    UNCERTAIN: '待确定',
+    UNFIT: '不符合'
+  };
+  var STATUS_TEXT = { new: '未正式投递', queued: '待正式投递', applied: '已正式投递', skipped: '不投' };
+  var CONTACT_TEXT = {
+    not_contacted: '未沟通', pending: '待沟通', unverified: '沟通待核实',
+    contacted: '已沟通', unknown: '未记录'
+  };
+
+  var state = { jobs: [], stats: {}, filter: 'ALL', sample: false, loaded: false };
+  var openJds = new Set();
+  var renderedJobs = '';
+  var refreshTimer = null;
+  var readController = null;
+  var busyActions = 0;
+
+  // 接口还没重启时用这段示例，让人先看清完整信息长什么样。
+  var SAMPLE = [
+    {
+      job_id: 'sample-perfect',
+      title: 'AI 应用开发工程师',
+      company: '示例科技',
+      salary: '15-30K',
+      location: '示例城市·示例区',
+      experience: '3-5年',
+      degree: '本科',
+      tags: ['大模型', 'RAG', 'Python'],
+      match_level: 'PERFECT',
+      decision: 'PASS',
+      reason: '核心职责与过往项目高度重合，RAG 与 Python 都有可对照的交付证据。',
+      dimensions: { core_duty: 'MATCH', must_skills: 'MATCH', experience: 'MATCH', salary_terms: 'MATCH', nice_to_have: 'PARTIAL' },
+      evidence: [
+        '【核心职责】JD 写「负责 RAG 检索链路搭建」；简历「主导知识库检索优化，召回率从 61% 提到 84%」。',
+        '【必备技能】JD 要求 Python；简历「Python 5 年，主导内部工具链」。'
+      ],
+      missing: [],
+      suggestion: '打招呼时提一句知识库检索优化的量化结果，比只写「熟悉 RAG」更有说服力。',
+      company_info: { industry: '企业服务', scale: '100-499人', stage: 'B 轮' },
+      jd_text: '岗位职责：\n1. 负责企业知识库 RAG 检索链路的设计与优化；\n2. 与产品一起梳理问答场景，持续提升回答准确率；\n3. 参与 Agent 编排与工具调用能力建设。\n\n任职要求：\n1. 3 年以上 Python 开发经验；\n2. 熟悉向量检索与常见 RAG 方案；\n3. 有 LLM 应用落地经验优先。',
+      job_url: '',
+      status: 'queued',
+      updated_at: '示例'
+    },
+    {
+      job_id: 'sample-comprehensive',
+      title: '大模型应用工程师',
+      company: '示例人力服务公司',
+      salary: '11-22K·13薪',
+      location: '示例城市·示例区',
+      experience: '1-3年',
+      degree: '本科',
+      tags: ['LLM', 'Prompt', 'Agent'],
+      match_level: 'COMPREHENSIVE',
+      decision: 'REVIEW',
+      reason: '职责能承担，Agent 编排只有个人项目经验，缺生产环境证据。',
+      dimensions: { core_duty: 'MATCH', must_skills: 'PARTIAL', experience: 'MATCH', salary_terms: 'PARTIAL', nice_to_have: 'NONE' },
+      evidence: [
+        '【核心职责】JD「负责大模型应用的需求拆解与落地」；简历有多轮对话产品经验。',
+        '【必备技能】JD 要求 Agent 编排；简历只有个人项目，未写线上规模。'
+      ],
+      missing: ['Agent 项目的实际使用量级', '是否接受 13 薪结构'],
+      suggestion: '先问清 Agent 部分的实际职责边界，再决定要不要重点准备这块。',
+      company_info: { industry: '人力资源服务', scale: '1000人以上', stage: '已上市' },
+      jd_text: '岗位职责：\n1. 负责大模型应用的需求拆解与方案落地；\n2. 设计 Prompt 与 Agent 编排流程；\n3. 跟进线上效果并迭代。',
+      job_url: '',
+      status: 'queued',
+      updated_at: '示例'
+    },
+    {
+      job_id: 'sample-uncertain',
+      title: '多模态算法工程师',
+      company: '示例算法实验室',
+      salary: '18-30K',
+      location: '示例城市·示例区',
+      experience: '3-5年',
+      degree: '硕士',
+      tags: ['多模态', 'CV', '训练'],
+      match_level: 'UNCERTAIN',
+      decision: 'REVIEW',
+      reason: '从经历看大概率能做，但简历没写模型训练的量级和框架细节。',
+      dimensions: { core_duty: 'PARTIAL', must_skills: 'UNKNOWN', experience: 'MATCH', salary_terms: 'MATCH', nice_to_have: 'NONE' },
+      evidence: [
+        '【核心职责】JD「负责多模态数据清洗与训练」；简历有数据管线经验，但未提训练。'
+      ],
+      missing: ['是否有分布式训练经验', '常用的训练框架'],
+      suggestion: '值得问一句训练规模，如果只是数据侧，谈的时候要把职责聊清楚。',
+      company_info: { industry: '人工智能', scale: '20-99人', stage: 'A 轮' },
+      jd_text: '岗位职责：\n1. 负责多模态数据清洗与训练；\n2. 参与模型评测与迭代。',
+      job_url: '',
+      status: 'new',
+      updated_at: '示例'
+    }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function levelOf(job) { return LEVEL_TEXT[job.match_level] ? job.match_level : 'EMPTY'; }
+
+  function contactOf(job) {
+    if (Object.prototype.hasOwnProperty.call(CONTACT_TEXT, job.contact_status)) return job.contact_status;
+    return job.status === 'applied' ? 'unknown' : 'not_contacted';
+  }
+
+  function renderStats() {
+    var counts = { PERFECT: 0, COMPREHENSIVE: 0, UNCERTAIN: 0, UNFIT: 0, EMPTY: 0 };
+    state.jobs.forEach(function (job) { counts[levelOf(job)] += 1; });
+    var defs = [
+      ['perfect', '完美符合', counts.PERFECT],
+      ['comprehensive', '综合符合', counts.COMPREHENSIVE],
+      ['uncertain', '待确定', counts.UNCERTAIN],
+      ['unfit', '不符合', counts.UNFIT],
+      ['', '已沟通', state.stats.contacted || 0],
+      ['', '已正式投递', state.stats.formal_applied ?? state.jobs.filter(function (job) {
+        return job.status === 'applied' && job.application_confirmed;
+      }).length],
+      ['', '合计', state.stats.total ?? state.jobs.length]
+    ];
+    $('stats').innerHTML = defs.map(function (d) {
+      return '<div class="stat ' + d[0] + '"><span>' + d[1] + '</span><b>' + d[2] + '</b></div>';
+    }).join('');
+  }
+
+  function renderFilters() {
+    var defs = [['ALL', '全部'], ['PERFECT', '完美符合'], ['COMPREHENSIVE', '综合符合'], ['UNCERTAIN', '待确定'], ['UNFIT', '不符合']];
+    $('filters').innerHTML = defs.map(function (d) {
+      var active = state.filter === d[0] ? ' active' : '';
+      return '<div class="chip' + active + '" data-filter="' + d[0] + '">' + d[1] + '</div>';
+    }).join('');
+    Array.prototype.forEach.call($('filters').querySelectorAll('.chip'), function (el) {
+      el.addEventListener('click', function () {
+        state.filter = el.getAttribute('data-filter');
+        renderFilters(); renderCards();
+      });
+    });
+  }
+
+  function renderCards() {
+    $('cards').querySelectorAll('details[data-jd]').forEach(function (detail) {
+      var jobId = detail.getAttribute('data-jd');
+      if (detail.open) openJds.add(jobId);
+      else openJds.delete(jobId);
+    });
+    var jobs = state.jobs.filter(function (job) {
+      return state.filter === 'ALL' || levelOf(job) === state.filter;
+    });
+    if (!jobs.length) {
+      $('cards').innerHTML = '<div class="empty">' +
+        (state.jobs.length ? '这个档位下没有岗位。' : '还没有抓到岗位。抓取接入后，这里会列出每个岗位的完整信息。') +
+        '</div>';
+      return;
+    }
+    $('cards').innerHTML = jobs.map(renderCard).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act]'), function (btn) {
+      btn.addEventListener('click', onAction);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-open]'), function (btn) {
+      btn.addEventListener('click', onOpenOriginal);
+    });
+  }
+
+  function renderChangedJobs() {
+    var snapshot = JSON.stringify([state.jobs, state.stats]);
+    if (snapshot === renderedJobs) return;
+    renderedJobs = snapshot;
+    renderStats(); renderCards();
+  }
+
+  function renderCard(job) {
+    var level = levelOf(job);
+    var tags = (job.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+    var info = job.company_info || {};
+    var infoLine = [info.industry, info.scale, info.stage, job.is_major_company === true ? '大厂' : ''].filter(Boolean).join(' · ');
+    var meta = [job.company, job.location, job.experience, job.degree].filter(Boolean).join(' · ');
+    var scraped = state.sample ? '' : window.jobScrapedAtLabel(job);
+    var statusKey = Object.prototype.hasOwnProperty.call(STATUS_TEXT, job.status) ? job.status : 'new';
+    var statusText = statusKey === 'applied' && !job.application_confirmed ? '投递记录待核实' : STATUS_TEXT[statusKey];
+    var contactKey = contactOf(job);
+    var contactInfo = [job.contacted_at, job.contact_note, job.first_contact_requires_review ? '首次沟通需人工核实' : '']
+      .filter(Boolean).join(' · ');
+    var score = Number.isFinite(job.match_score) ? ' · ' + job.match_score + ' 分' : '';
+    var canOpen = !!job.job_url;
+
+    return '' +
+      '<div class="card">' +
+        '<div class="card-head">' +
+          '<div class="card-top">' +
+            '<div>' +
+              '<div class="job-title">' + esc(job.title || '未命名岗位') + '</div>' +
+              '<div class="job-meta">' + esc(meta) + (job.salary ? ' · <span class="salary">' + esc(job.salary) + '</span>' : '') + '</div>' +
+              (infoLine ? '<div class="job-meta">' + esc(infoLine) + '</div>' : '') +
+              (scraped ? '<div class="job-meta">' + esc(scraped) + '</div>' : '') +
+            '</div>' +
+            '<span class="badge ' + level + '">' + (LEVEL_TEXT[level] || '未判断') + score + '</span>' +
+          '</div>' +
+          (tags ? '<div class="tags">' + tags + '</div>' : '') +
+        '</div>' +
+        '<div class="card-body">' +
+          window.renderJobDetailSections(job, openJds.has(String(job.job_id))) +
+        '</div>' +
+        '<div class="card-foot">' +
+          '<div class="foot-left"><span class="status-pill ' + contactKey + '">' + CONTACT_TEXT[contactKey] + '</span>' +
+            '<span class="status-pill ' + statusKey + '">' + statusText + '</span>' +
+            (contactInfo ? '<span>' + esc(contactInfo) + '</span>' : '') +
+            (statusKey === 'applied' && job.application_confirmed && job.applied_at
+              ? '<span>正式投递于 ' + esc(job.applied_at) + '</span>' : '') +
+            (job.updated_at ? '<span>更新于 ' + esc(job.updated_at) + '</span>' : '') +
+          '</div>' +
+          '<div class="foot-actions">' +
+            (canOpen ? '<button class="btn" data-open="' + esc(job.job_url) + '" type="button">打开原页</button>' : '') +
+            '<button class="btn" data-act="queued" data-id="' + esc(job.job_id) + '" type="button">标为待投</button>' +
+            '<button class="btn" data-act="applied" data-id="' + esc(job.job_id) + '" type="button">标为正式已投</button>' +
+            '<button class="btn ghost" data-act="skipped" data-id="' + esc(job.job_id) + '" type="button">不投</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /** 在应聘专用浏览器里打开岗位页。新开标签页会走系统浏览器，
+   *  那里没有登录态，等于让用户重新登录一次。 */
+  function onOpenOriginal(event) {
+    var btn = event.currentTarget;
+    var url = btn.getAttribute('data-open');
+    if (!url) return;
+    var label = btn.textContent;
+    beginAction();
+    btn.disabled = true;
+    btn.textContent = '打开中…';
+    fetch('/api/open-job', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: url })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data || !data.ok) throw new Error((data && data.error) || '打不开这个链接');
+      btn.textContent = '已打开';
+    }).catch(function (error) {
+      $('notice').hidden = false;
+      $('notice').textContent = error.message || '应聘专用浏览器没响应，先启动它再点。';
+      btn.textContent = label;
+    }).then(function () {
+      setTimeout(function () {
+        btn.disabled = false;
+        btn.textContent = label;
+        endAction(false);
+      }, 1200);
+    });
+  }
+
+  function onAction(event) {
+    var btn = event.currentTarget;
+    var jobId = btn.getAttribute('data-id');
+    var status = btn.getAttribute('data-act');
+    if (state.sample) {
+      var job = state.jobs.filter(function (j) { return j.job_id === jobId; })[0];
+      if (job) {
+        job.status = status;
+        job.application_confirmed = status === 'applied';
+        renderChangedJobs();
+      }
+      return;
+    }
+    beginAction();
+    var buttons = btn.parentNode.querySelectorAll('[data-act]');
+    buttons.forEach(function (button) { button.disabled = true; });
+    fetch('/api/jobs/' + encodeURIComponent(jobId) + '/status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: status })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data || !data.ok || !data.job) throw new Error((data && data.error) || '状态没改成功。');
+      state.jobs = state.jobs.map(function (job) {
+        return job.job_id === jobId ? data.job : job;
+      });
+      return true;
+    }).catch(function (error) {
+      $('notice').hidden = false;
+      $('notice').textContent = error.message || '状态没改成功，服务可能没在跑。';
+      return false;
+    }).then(function (refresh) {
+      buttons.forEach(function (button) { button.disabled = false; });
+      endAction(refresh);
+    });
+  }
+
+  function cancelRefresh() {
+    clearTimeout(refreshTimer);
+    if (readController) {
+      var controller = readController;
+      readController = null;
+      controller.abort();
+    }
+  }
+
+  function scheduleRefresh() {
+    clearTimeout(refreshTimer);
+    if (!document.hidden && !busyActions && location.protocol !== 'file:') {
+      refreshTimer = setTimeout(load, 3000);
+    }
+  }
+
+  function beginAction() {
+    busyActions += 1;
+    cancelRefresh();
+  }
+
+  function endAction(refresh) {
+    busyActions -= 1;
+    if (busyActions) return;
+    renderChangedJobs();
+    if (refresh) load();
+    else scheduleRefresh();
+  }
+
+  function load() {
+    if (document.hidden || busyActions) return;
+    cancelRefresh();
+    var controller = new AbortController();
+    readController = controller;
+    var timeout = setTimeout(function () { controller.abort(); }, 10000);
+    return fetch('/api/jobs', { cache: 'no-store', signal: controller.signal })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        if (readController !== controller) return;
+        if (!data || !Array.isArray(data.jobs)) throw new Error('岗位数据格式错误');
+        state.jobs = data.jobs.sort(window.compareJobRecency);
+        state.stats = data.stats || {};
+        state.loaded = true;
+        state.sample = false;
+        $('notice').hidden = true;
+        renderChangedJobs();
+      })
+      .catch(function () {
+        if (readController !== controller) return;
+        $('notice').hidden = false;
+        if (state.loaded) {
+          $('notice').textContent = '暂时无法更新，以下是上次读取的真实岗位。';
+        } else {
+          state.jobs = SAMPLE.slice();
+          state.sample = true;
+          $('notice').innerHTML = '这是<b>示例数据</b>，用来先看完整信息的样子。接口还没生效（服务需要重启一次），重启后这里会显示真实抓取结果。';
+          renderChangedJobs();
+        }
+      })
+      .finally(function () {
+        clearTimeout(timeout);
+        if (readController !== controller) return;
+        readController = null;
+        scheduleRefresh();
+      });
+  }
+
+  $('refreshBtn').addEventListener('click', load);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) cancelRefresh();
+    else if (!state.sample || location.protocol !== 'file:') load();
+  });
+  renderFilters();
+  load();
+})();
+</script>
+</body>
+</html>

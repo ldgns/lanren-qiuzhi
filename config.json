@@ -1,0 +1,10 @@
+{
+  "start_url": "https://www.zhipin.com/",
+  "browser": {
+    "host": "127.0.0.1",
+    "port_scan_start": 9259,
+    "port_scan_end": 9265,
+    "launch_port": 9260,
+    "persistent_profile": "%LOCALAPPDATA%\\ResumeAssistant\\EdgeProfile"
+  }
+}

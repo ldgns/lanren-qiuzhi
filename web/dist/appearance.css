@@ -1,0 +1,145 @@
+/* 控制台、岗位详情和首页共用的明暗主题。 */
+:root {
+  color-scheme: light;
+  --bg: #f3f3f3;
+  --panel-rgb: 255, 255, 255;
+  --line-rgb: 0, 0, 0;
+  --panel: #fff;
+  --panel-strong: #fff;
+  --surface-soft: #f9f9f9;
+  --selection: #ebf3fc;
+  --line: #e5e5e5;
+  --line-strong: #c5c5c5;
+  --text: #1b1b1b;
+  --muted: #585858;
+  --faint: #666;
+  --accent: #0067c0;
+  --accent-rgb: 0, 103, 192;
+  --accent-2: #005a9e;
+  --cyan: var(--accent);
+  --cyan-soft: #edf4fc;
+  --on-primary: #fff;
+  --lime: #0f7b0f;
+  --amber: #8a5700;
+  --rose: #c42b1c;
+  --violet: var(--accent);
+  --overlay: rgba(0, 0, 0, .32);
+  --shadow: 0 8px 24px rgba(0, 0, 0, .08);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .03);
+  --sans: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "Cascadia Code", Consolas, monospace;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #202020;
+  --panel-rgb: 43, 43, 43;
+  --line-rgb: 255, 255, 255;
+  --panel: #2b2b2b;
+  --panel-strong: #2b2b2b;
+  --surface-soft: #323232;
+  --selection: #303c47;
+  --line: #404040;
+  --line-strong: #626262;
+  --text: #f5f5f5;
+  --muted: #c6c6c6;
+  --faint: #aeaeae;
+  --accent: #60cdff;
+  --accent-rgb: 96, 205, 255;
+  --accent-2: #98e0ff;
+  --cyan-soft: #293b47;
+  --on-primary: #17232b;
+  --lime: #6ccb5f;
+  --amber: #fce100;
+  --rose: #ff99a4;
+  --overlay: rgba(0, 0, 0, .6);
+  --shadow: 0 8px 24px rgba(0, 0, 0, .24);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .12);
+}
+
+/* 中性底面为主，蓝色用于交互，绿黄红用于对应状态。 */
+.sidebar { background: var(--bg); }
+.nav-item.active { border-color: transparent; }
+:is(.panel, .stat-card, .control-bar, .job-register, .card) { box-shadow: var(--shadow-sm); }
+:is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: var(--panel-strong); }
+:is(input, textarea)::placeholder { color: var(--faint); }
+.kw-chip { background: var(--surface-soft); border-color: var(--line); color: var(--text); }
+.kw-chip:hover { border-color: var(--line-strong); }
+.job-register :is(.job-row-open, tbody tr:hover) { background: var(--surface-soft); }
+.job-register .job-detail-row > td { background: var(--surface-soft); }
+:is(.badge.pass, .badge.review) {
+  background: color-mix(in srgb, currentColor 6%, var(--panel-strong));
+  border-color: color-mix(in srgb, currentColor 20%, var(--panel-strong));
+}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+
+@media (forced-colors: active) {
+  .nav-item.active, .theme-option:has(input:checked) { outline: 1px solid Highlight; }
+}
+
+/* 本轮总结中的简历补写：沿用当前主题和已有岗位建议排版。 */
+.deliver-summary-resume-jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 16px;
+  padding: 0 0 8px;
+  list-style: none;
+  font-size: 12px;
+}
+.deliver-summary-resume-draft {
+  margin-top: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+.deliver-summary-resume-draft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.deliver-summary-resume-draft [data-summary-draft] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.deliver-summary-learning .deliver-summary-skill-action {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+
+/* 抓取条件的紧凑多选下拉；文字保持单行，完整选项保留在菜单与悬停提示中。 */
+.cond-row .deliver-multiselect {
+  flex: 0 1 184px;
+  width: 184px;
+  min-width: 0;
+}
+.cond-row .send-type-field .deliver-multiselect { flex-basis: 210px; width: 210px; }
+.deliver-multiselect .ms-control { min-height: 36px; padding: 8px 10px; gap: 7px; border-radius: 9px; font: inherit; }
+.deliver-multiselect .ms-value { flex: 1; min-width: 0; text-align: left; font-size: 12px; }
+.deliver-multiselect .ms-count {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--selection);
+  color: var(--muted);
+  font-size: 10px;
+}
+.deliver-multiselect .ms-count[hidden], .deliver-multiselect .ms-menu[hidden] { display: none; }
+.deliver-multiselect .ms-menu { min-width: 220px; right: auto; max-width: calc(100vw - 40px); z-index: 80; }
+.deliver-multiselect .ms-option { font-size: 12px; }
+.deliver-multiselect .ms-option input { width: 15px; height: 15px; padding: 0; }
+.deliver-multiselect .ms-option:has(input:checked) { background: rgba(var(--accent-rgb), .1); }
+.deliver-multiselect .ms-control:focus-visible, .deliver-multiselect input:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), .5);
+  outline-offset: 2px;
+}
+.deliver-select-hint { margin: 5px 5px 2px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--faint); font-size: 11px; line-height: 1.6; white-space: normal; }
+.direction-panel:has(.deliver-multiselect.open) { z-index: 25; }

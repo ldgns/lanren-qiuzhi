@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="懒人求职：AI 求职与招聘助手，辅助岗位匹配、简历投递与候选人筛选。" />
+  <title>懒人求职 · AI 求职与招聘助手</title>
+  <link rel="icon" type="image/svg+xml" href="./brand.svg" />
+  <script src="/appearance.js"></script>
+  <link rel="stylesheet" href="/appearance.css" />
+  <style>
+    :root {
+      --radius: 16px;
+      --radius-sm: 10px;
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--selection); }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:active { transform: translateY(1px); }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--faint); background-clip: content-box; }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    .shell { width: min(1400px, calc(100% - 40px)); margin: 0 auto; padding: 26px 0 52px; position: relative; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap: 20px; margin-bottom: 26px; }
+    .brand { display:flex; align-items:center; gap: 13px; }
+    .brand-mark { width:42px; height:42px; flex-shrink:0; }
+    .brand-title { font-size: 17px; letter-spacing: .02em; font-weight: 700; }
+    .brand-subtitle { color: var(--muted); font-size: 11px; margin-top: 3px; line-height: 1.4; }
+    .top-actions { display:flex; align-items:center; gap:10px; }
+    .status-pill { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; border:1px solid var(--line); padding:8px 12px; border-radius:999px; background:var(--panel-strong); }
+    .status-dot { width:7px; height:7px; border-radius:50%; background:var(--amber); }
+    .ghost-btn { border:1px solid var(--line); background:var(--panel-strong); color:var(--text); border-radius:var(--radius-sm); padding:9px 14px; font-size:12px; transition:border-color .2s ease, color .2s ease, transform .15s ease; }
+    .ghost-btn:hover { border-color:var(--line-strong); color:var(--cyan); transform:translateY(-1px); }
+
+    .hero { display:grid; grid-template-columns: 1.16fr .84fr; gap: 26px; align-items:center; margin-bottom: 24px; }
+    .eyebrow { color: var(--cyan); font: 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; margin-bottom: 14px; }
+    h1 { font-size: clamp(28px, 3.6vw, 46px); line-height: 1.08; letter-spacing: -.03em; margin:0; max-width: 720px; font-weight: 720; }
+    .hero-copy { max-width: 620px; color: var(--muted); font-size: 13.5px; line-height: 1.8; margin: 16px 0 0; }
+    .hero-card { border:1px solid var(--line); background:var(--panel); border-radius:18px; padding:19px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+    .hero-card-head { display:flex; justify-content:space-between; align-items:center; color:var(--faint); font:10px var(--mono); text-transform:uppercase; letter-spacing:.13em; }
+    .hero-card-head .ready { color: var(--lime); }
+    .hero-name { margin-top:12px; color:var(--text); font-size:17px; font-weight:680; letter-spacing:.01em; }
+    .hero-signal { margin-top:16px; display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .signal { border:1px solid var(--line); border-radius:12px; padding:12px 11px; background:var(--surface-soft); transition:border-color .2s ease, transform .2s ease; }
+    .signal:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+    .signal strong { display:block; font-size:19px; letter-spacing:-.03em; color:var(--cyan); font-family:var(--mono); }
+    .signal span { display:block; margin-top:5px; color:var(--faint); font-size:10.5px; line-height:1.4; }
+
+    .layout { display:grid; grid-template-columns: 388px minmax(0, 1fr); gap: 18px; align-items:start; }
+    .panel { border:1px solid var(--line); background:var(--panel); border-radius:var(--radius); box-shadow:var(--shadow); position:relative; }
+    .panel-head { padding:18px 20px 15px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:flex-start; gap:15px; }
+    .panel-title { font-weight: 680; font-size:15px; letter-spacing:.01em; }
+    .panel-kicker { color:var(--faint); font: 10px var(--mono); letter-spacing:.13em; text-transform:uppercase; margin-bottom:6px; }
+    .panel-body { padding:19px 20px; }
+    .field { margin-bottom:18px; }
+    .field:last-child { margin-bottom:0; }
+    .field-label { display:flex; justify-content:space-between; align-items:center; color:var(--text); font-size:12px; margin-bottom:9px; }
+    .field-hint { color:var(--faint); font-size:11px; line-height:1.6; margin-top:8px; }
+    .choice-row { display:flex; gap:8px; }
+    .choice { flex:1; border:1px solid var(--line); color:var(--muted); border-radius:var(--radius-sm); background:var(--surface-soft); padding:10px 8px; font-size:12px; transition:border-color .2s ease, color .2s ease, background .2s ease; }
+    .choice:hover { border-color:var(--line-strong); color:var(--text); }
+    .choice.active { border-color:var(--cyan); color:var(--cyan); background:var(--selection); }
+    input[type="text"], input[type="number"], select, textarea { width:100%; border:1px solid var(--line); color:var(--text); background:var(--surface-soft); border-radius:var(--radius-sm); padding:11px 12px; outline:none; transition:border-color .2s ease, box-shadow .2s ease; }
+    input::placeholder, textarea::placeholder { color: var(--faint); }
+    select { appearance:none; background-image: linear-gradient(45deg, transparent 50%, var(--faint) 50%), linear-gradient(135deg, var(--faint) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat:no-repeat; padding-right:32px; }
+    input:focus, select:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px var(--selection); }
+    textarea { resize:vertical; min-height:92px; line-height:1.65; }
+    .followup-wrap { display:none; margin-top:11px; }
+    .followup-wrap.show { display:block; animation:slideIn .24s ease-out; }
+    @keyframes slideIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+    .switch-line { display:flex; justify-content:space-between; align-items:center; border:1px solid var(--line); border-radius:12px; padding:11px 13px; background:var(--surface-soft); }
+    .switch-label { font-size:12px; color:var(--text); }
+    .switch { width:40px; height:23px; position:relative; flex:none; }
+    .switch input { display:none; }
+    .switch-track { position:absolute; inset:0; border:1px solid var(--line-strong); background:var(--panel-strong); border-radius:999px; transition:background .2s ease, border-color .2s ease; }
+    .switch-track::after { content:""; position:absolute; width:17px; height:17px; top:2px; left:2px; background:var(--faint); border-radius:50%; transition:transform .2s ease, background .2s ease; }
+    .switch input:checked + .switch-track { background:var(--cyan); border-color:var(--cyan); }
+    .switch input:checked + .switch-track::after { transform:translateX(17px); background:var(--on-primary); }
+    .rule-list { display:grid; gap:8px; margin-top:13px; }
+    .rule-item { display:flex; gap:9px; align-items:flex-start; color:var(--muted); font-size:11px; line-height:1.5; }
+    .rule-icon { width:17px; height:17px; flex:none; border-radius:50%; display:grid; place-items:center; color:var(--lime); background:color-mix(in srgb, var(--lime) 10%, transparent); font-size:10px; margin-top:1px; }
+    .start-btn { width:100%; border:0; color:var(--on-primary); background:var(--cyan); border-radius:12px; padding:14px 15px; font-weight:720; letter-spacing:.01em; box-shadow:var(--shadow-sm); transition:transform .18s ease, box-shadow .18s ease; }
+    .start-btn:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+    .start-btn:disabled { cursor:wait; opacity:.6; transform:none; }
+
+    .main-stack { display:grid; gap:18px; min-width:0; }
+    .assistant-layout { display:grid; grid-template-columns: minmax(0, 1fr) 300px; gap:18px; }
+    .dropzone { border:1px dashed var(--line-strong); border-radius:14px; min-height:246px; padding:16px; background:var(--surface-soft); transition:border-color .2s ease, background .2s ease; }
+    .dropzone.drag { border-color:var(--cyan); background:var(--selection); }
+    .dropzone-top { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:13px; }
+    .dropzone-title { display:flex; gap:10px; align-items:center; font-size:13px; font-weight:640; }
+    .drop-icon { width:29px; height:29px; display:grid; place-items:center; color:var(--cyan); border:1px solid var(--line); border-radius:9px; background:var(--selection); }
+    .file-btn { color:var(--cyan); background:var(--panel-strong); border:1px solid var(--line-strong); border-radius:9px; padding:7px 11px; font-size:11px; transition:background .2s ease; }
+    .file-btn:hover { background:var(--selection); }
+    .file-btn input { display:none; }
+    #resumeInput { min-height:166px; border:0; background:transparent; padding:4px 0; font-family:var(--mono); font-size:12px; color:var(--text); line-height:1.7; }
+    #resumeInput:focus { box-shadow:none; }
+    .file-meta { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .tag { display:inline-flex; gap:6px; align-items:center; color:var(--muted); background:var(--panel-strong); border:1px solid var(--line); padding:5px 9px; border-radius:7px; font-size:10px; }
+    .tag em { color:var(--cyan); font-style:normal; font-family:var(--mono); }
+    .assistant { border:1px solid var(--line); border-radius:14px; background:var(--surface-soft); overflow:hidden; min-height:246px; display:flex; flex-direction:column; }
+    .assistant-head { display:flex; align-items:center; gap:8px; padding:13px 14px; border-bottom:1px solid var(--line); color:var(--muted); font-size:11px; }
+    .bot-mark { width:20px; height:20px; border-radius:6px; display:grid; place-items:center; color:var(--on-primary); background:var(--cyan); font-size:10px; font-weight:800; }
+    .assistant-log { padding:13px; display:grid; align-content:start; gap:10px; overflow:auto; }
+    .bubble { max-width:94%; border:1px solid var(--line); background:var(--panel-strong); border-radius:11px 11px 11px 3px; padding:9px 11px; color:var(--muted); font-size:11px; line-height:1.6; }
+    .bubble.user { justify-self:end; border-radius:11px 11px 3px 11px; color:var(--text); background:var(--selection); }
+    .bubble strong { color:var(--cyan); font-weight:620; }
+
+    .progress-wrap { padding:18px 20px; display:none; border-top:1px solid var(--line); }
+    .progress-wrap.show { display:block; animation:slideIn .24s ease-out; }
+    .progress-head { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; }
+    .progress-track { height:6px; margin-top:12px; border-radius:99px; background:var(--selection); overflow:hidden; }
+    .progress-bar { height:100%; width:0; border-radius:99px; background:var(--cyan); transition:width .35s ease; }
+    .step-line { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; color:var(--faint); font:10px var(--mono); }
+    .step-line span { border:1px solid var(--line); padding:5px 8px; border-radius:7px; transition:color .2s ease, border-color .2s ease; }
+    .step-line span.done { color:var(--lime); border-color:color-mix(in srgb, var(--lime) 26%, transparent); }
+    .step-line span.now { color:var(--cyan); border-color:var(--cyan); }
+
+    .results-panel { display:none; }
+    .results-panel.show { display:block; animation:slideIn .26s ease-out; }
+    .results-toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .result-count { color:var(--faint); font:11px var(--mono); }
+    .export-btn { border:1px solid var(--line); color:var(--lime); background:color-mix(in srgb, var(--lime) 8%, var(--panel-strong)); border-radius:9px; padding:8px 12px; font-size:11px; transition:background .2s ease, transform .15s ease; }
+    .export-btn:hover { background:color-mix(in srgb, var(--lime) 15%, var(--panel-strong)); transform:translateY(-1px); }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; min-width:790px; border-collapse:collapse; font-size:11.5px; }
+    th { text-align:left; color:var(--faint); font:10px var(--mono); letter-spacing:.05em; text-transform:uppercase; padding:13px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    td { color:var(--text); padding:13px 14px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.5; }
+    tbody tr { transition:background .15s ease; }
+    tbody tr:hover { background:var(--surface-soft); }
+    tr:last-child td { border-bottom:0; }
+    .name-cell strong { display:block; color:var(--text); font-size:12.5px; }
+    .name-cell span { display:block; color:var(--faint); font-size:10px; margin-top:4px; line-height:1.45; }
+    .badge { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:4px 9px; font-size:10px; white-space:nowrap; font-weight:560; }
+    .badge.pass { color:var(--lime); background:color-mix(in srgb, var(--lime) 10%, transparent); border:1px solid color-mix(in srgb, var(--lime) 24%, transparent); }
+    .badge.review { color:var(--amber); background:color-mix(in srgb, var(--amber) 10%, transparent); border:1px solid color-mix(in srgb, var(--amber) 24%, transparent); }
+    .badge.skip { color:var(--muted); background:var(--surface-soft); border:1px solid var(--line); }
+    .empty-state { color:var(--faint); font-size:12px; text-align:center; padding:28px 10px; }
+    .footer-note { color:var(--faint); font-size:10px; text-align:center; margin-top:20px; font-family:var(--mono); letter-spacing:.03em; }
+
+    @media (max-width: 1080px) { .layout, .hero { grid-template-columns:1fr; } .assistant-layout { grid-template-columns:1fr; } .hero { align-items:start; } .hero-card { max-width:680px; } }
+    @media (max-width: 660px) { .shell { width:calc(100% - 24px); padding-top:18px; } .topbar { align-items:flex-start; flex-wrap:wrap; } .top-actions { flex-direction:column; align-items:flex-end; gap:8px; } .hero-signal { grid-template-columns:1fr; } .panel-head, .panel-body { padding-left:16px; padding-right:16px; } h1 { font-size:31px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="./brand.svg" alt="" width="42" height="42" />
+        <div><div class="brand-title">懒人求职</div><div class="brand-subtitle">AI 求职与招聘助手</div></div>
+      </div>
+      <div class="top-actions">
+        <div class="status-pill"><span class="status-dot"></span><span>本地脚本：未连接</span></div>
+        <button class="ghost-btn" id="helpBtn" type="button">使用说明</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">screening workspace / v0.1</div>
+        <h1>把候选人筛选，<br><span style="color:var(--cyan)">变成清楚的一条流程。</span></h1>
+        <p class="hero-copy">先设定这次任务的画像，再粘贴简历或上传文件。页面会按“卡片初筛 → 详情判断 → 审核队列”的顺序整理结果，并保留不足和待确认项。</p>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-head"><span>active profile</span><span style="color:var(--lime)">ready to configure</span></div>
+        <div style="margin-top:11px;color:var(--text);font-size:17px;font-weight:680">Python 相关 AI 训练项目</div>
+        <div class="hero-signal">
+          <div class="signal"><strong>01</strong><span>核心门槛 · Python</span></div>
+          <div class="signal"><strong>02</strong><span>同事沟通 · 跳过</span></div>
+          <div class="signal"><strong>03</strong><span>缺失信息 · 待确认</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel">
+        <div class="panel-head"><div><div class="panel-kicker">step 01 / profile</div><div class="panel-title">先告诉我这次怎么筛</div></div><span style="color:var(--cyan);font:11px var(--mono)">CONFIG</span></div>
+        <div class="panel-body">
+          <div class="field">
+            <div class="field-label"><span>筛选方式</span><span class="field-hint" style="margin:0">可选 JD 或关键词</span></div>
+            <div class="choice-row" id="modeChoices"><button class="choice active" data-mode="keyword" type="button">关键词</button><button class="choice" data-mode="jd" type="button">岗位 JD</button></div>
+          </div>
+          <div class="field" id="keywordField">
+            <div class="field-label"><span>核心关键词</span><span style="color:var(--lime);font-size:10px">必填 1 项即可入池</span></div>
+            <input id="keywords" type="text" value="Python" placeholder="例如：Python、数学、科研" />
+            <div class="field-hint">多个关键词用顿号、逗号或空格分隔。当前画像把 Python 作为硬门槛，数学背景和经历作为辅助证据。</div>
+          </div>
+          <div class="field" id="jdField" style="display:none">
+            <div class="field-label"><span>岗位 JD</span><span style="color:var(--muted);font-size:10px">用于提取画像</span></div>
+            <textarea id="jdInput" placeholder="把岗位描述粘贴到这里，页面会先提取关键词，再等待你确认。"></textarea>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>联系设置</span><span style="color:var(--muted);font-size:10px">仅生成草稿</span></div>
+            <div class="switch-line"><span class="switch-label">需要跟随话术</span><label class="switch"><input id="followupToggle" type="checkbox" /><span class="switch-track"></span></label></div>
+            <div class="followup-wrap" id="followupWrap"><textarea id="followupInput" placeholder="例如：您好，看到您有数学领域相关背景，和我们目前的 AI 训练项目比较匹配……"></textarea><div class="field-hint">筛选阶段只保存草稿；发送动作仍由你在 BOSS 页面人工确认。</div></div>
+          </div>
+          <div class="field">
+            <div class="switch-line"><span class="switch-label">跳过“同事沟通”候选人</span><label class="switch"><input id="skipColleague" type="checkbox" checked /><span class="switch-track"></span></label></div>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>本次最多处理</span></div>
+            <select id="limitSelect"><option value="5">5 份 · 快速试跑</option><option value="10" selected>10 份 · 标准一轮</option><option value="20">20 份 · 批量整理</option></select>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>当前判断依据</span><span style="color:var(--muted);font:10px var(--mono)">TRANSPARENT</span></div>
+            <div class="rule-list"><div class="rule-item"><span class="rule-icon">✓</span><span>明确出现 Python，才进入合适候选池。</span></div><div class="rule-item"><span class="rule-icon">✓</span><span>专业、学校、近期经历用于补充说明，不单独淘汰。</span></div><div class="rule-item"><span class="rule-icon">✓</span><span>证据不足写入“待确认”，交给你复核。</span></div></div>
+          </div>
+          <button class="start-btn" id="startBtn" type="button">启动筛选 <span style="opacity:.65">→</span></button>
+        </div>
+      </aside>
+
+      <div class="main-stack">
+        <section class="panel">
+          <div class="panel-head"><div><div class="panel-kicker">step 02 / input</div><div class="panel-title">放入简历或候选人文本</div></div><span style="color:var(--muted);font:11px var(--mono)">PASTE / UPLOAD</span></div>
+          <div class="panel-body">
+            <div class="assistant-layout">
+              <div class="dropzone" id="dropzone">
+                <div class="dropzone-top"><div class="dropzone-title"><span class="drop-icon"><svg viewBox="0 0 24 24" width="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></span><span>简历输入区</span></div><label class="file-btn">上传文本文件<input id="fileInput" type="file" accept=".txt,.md,.csv,.json" /></label></div>
+                <textarea id="resumeInput" placeholder="可以直接粘贴一份或多份简历。建议每份简历之间空一行，内容会保留在本地浏览器中。&#10;&#10;示例：&#10;张三&#10;数学与应用数学 / Python / 期望兼职……"></textarea>
+                <div class="file-meta"><span class="tag"><em>LOCAL</em> 浏览器本地处理</span><span class="tag" id="fileTag">未选择文件</span></div>
+              </div>
+              <div class="assistant">
+                <div class="assistant-head"><span class="bot-mark">✦</span><span>筛选助手</span><span style="margin-left:auto;color:var(--faint);font:10px var(--mono)">READY</span></div>
+                <div class="assistant-log" id="assistantLog"><div class="bubble"><strong>先配置画像。</strong><br>我会把明确的 Python 证据作为核心条件，把专业、学校和近期经历写进判断依据。</div><div class="bubble user">准备好后点击左侧“启动筛选”。</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="progress-wrap" id="progressWrap"><div class="progress-head"><span id="progressLabel">准备中…</span><span id="progressPercent">0%</span></div><div class="progress-track"><div class="progress-bar" id="progressBar"></div></div><div class="step-line" id="stepLine"><span>读取输入</span><span>执行核心关键词</span><span>检查同事沟通</span><span>写入审核队列</span></div></div>
+        </section>
+
+        <section class="panel results-panel" id="resultsPanel">
+          <div class="panel-head"><div><div class="panel-kicker">step 03 / review queue</div><div class="panel-title">本轮筛选结果</div></div><div class="results-toolbar"><span class="result-count" id="resultCount">0 records</span><button class="export-btn" id="exportBtn" type="button">导出审核表 CSV</button></div></div>
+          <div class="table-wrap"><table><thead><tr><th>候选人</th><th>卡片筛选</th><th>详情判断</th><th>判断依据</th><th>不足 / 待确认</th><th>参与期望度</th><th>联系状态</th></tr></thead><tbody id="resultsBody"><tr><td colspan="7"><div class="empty-state">启动后，这里会出现可复核的候选人记录。</div></td></tr></tbody></table></div>
+        </section>
+      </div>
+    </section>
+    <div class="footer-note">筛选建议会写入审核队列；发送招呼和跟随话术时，请在平台页面人工确认。</div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let selectedMode = 'keyword';
+    let generatedRows = [];
+    const sampleRows = [
+      {name:'候选人 A', subtitle:'数学 / Python / 算法经历', card:'通过', detail:'合适', reason:'明确写出 Python；数学背景可作为辅助证据。', missing:'无明显缺口', intent:'较高', status:'待人工确认', kind:'pass'},
+      {name:'候选人 B', subtitle:'应用统计 / 数据分析', card:'通过', detail:'待确认', reason:'出现 Python，但近期工作与兼职投入程度需要核对。', missing:'近期可投入时间未说明', intent:'中等', status:'待人工确认', kind:'review'},
+      {name:'候选人 C', subtitle:'控制科学与工程 / 研究生', card:'跳过', detail:'—', reason:'卡片标记已有同事沟通。', missing:'—', intent:'—', status:'已跳过', kind:'skip'}
+    ];
+    function addBubble(html, user=false) { const el=document.createElement('div'); el.className='bubble'+(user?' user':''); el.innerHTML=html; $('assistantLog').appendChild(el); $('assistantLog').scrollTop=$('assistantLog').scrollHeight; }
+    document.querySelectorAll('#modeChoices .choice').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#modeChoices .choice').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); selectedMode=btn.dataset.mode; $('keywordField').style.display=selectedMode==='keyword'?'block':'none'; $('jdField').style.display=selectedMode==='jd'?'block':'none'; }));
+    $('followupToggle').addEventListener('change', e => $('followupWrap').classList.toggle('show', e.target.checked));
+    $('fileInput').addEventListener('change', e => { const f=e.target.files[0]; if(!f) return; $('fileTag').textContent=f.name; const reader=new FileReader(); reader.onload=()=>{ $('resumeInput').value=reader.result; addBubble('<strong>文件已读取。</strong><br>内容留在当前浏览器中，点击启动后生成本轮审核队列。'); }; reader.readAsText(f); });
+    const dz=$('dropzone'); ['dragenter','dragover'].forEach(evt=>dz.addEventListener(evt,e=>{e.preventDefault();dz.classList.add('drag');})); ['dragleave','drop'].forEach(evt=>dz.addEventListener(evt,e=>{e.preventDefault();dz.classList.remove('drag');})); dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return; $('fileInput').files=e.dataTransfer.files; $('fileTag').textContent=f.name; const reader=new FileReader(); reader.onload=()=>{$('resumeInput').value=reader.result;}; reader.readAsText(f);});
+    $('helpBtn').addEventListener('click',()=>addBubble('<strong>怎么用？</strong><br>①选择关键词或 JD；②按需打开跟随话术；③粘贴简历；④启动后查看结果并导出 CSV。当前版本先做本地演示，接入现有 BOSS 脚本需要再加本地连接。'));
+    function getRows() {
+      const text=$('resumeInput').value.trim();
+      if(!text) return sampleRows.slice(0, Number($('limitSelect').value));
+      const chunks=text.split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean);
+      const limit=Number($('limitSelect').value);
+      return chunks.slice(0,limit).map((chunk,i)=>{
+        const lines=chunk.split(/\n/).map(x=>x.trim()).filter(Boolean); const name=(lines[0]||`候选人 ${String.fromCharCode(65+i)}`).replace(/^姓名[：:]?\s*/,'');
+        const hasPython=/python/i.test(chunk); const colleague=/同事沟通|合作客户专享|已有同事/i.test(chunk); const math=/数学|统计|控制科学|算法/i.test(chunk);
+        if(colleague && $('skipColleague').checked) return {name,subtitle:lines.slice(1,3).join(' / ')||'候选人资料',card:'跳过',detail:'—',reason:'卡片或文本标记已有同事沟通。',missing:'—',intent:'—',status:'已跳过',kind:'skip'};
+        return {name,subtitle:lines.slice(1,3).join(' / ')||'候选人资料',card:hasPython?'通过':'待确认',detail:hasPython?'合适':'待确认',reason:hasPython?`明确写出 Python${math?'；同时有数学/算法相关背景。':'。'}`:'暂未找到明确的 Python 证据。',missing:hasPython?'无明显缺口':'需要补充 Python 使用情况',intent:hasPython?(math?'较高':'中等'):'待确认',status:'待人工确认',kind:hasPython?'pass':'review'};
+      });
+    }
+    function renderRows(rows) { generatedRows=rows; $('resultCount').textContent=`${rows.length} records · ${new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}`; $('resultsBody').innerHTML=rows.map(r=>`<tr><td class="name-cell"><strong>${escapeHtml(r.name)}</strong><span>${escapeHtml(r.subtitle)}</span></td><td><span class="badge ${r.kind}">${escapeHtml(r.card)}</span></td><td><span class="badge ${r.kind}">${escapeHtml(r.detail)}</span></td><td>${escapeHtml(r.reason)}</td><td>${escapeHtml(r.missing)}</td><td>${escapeHtml(r.intent)}</td><td>${escapeHtml(r.status)}${$('followupToggle').checked?'<br><span style="color:var(--muted);font-size:10px">跟随话术：已生成草稿</span>':''}</td></tr>`).join(''); $('resultsPanel').classList.add('show'); }
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
+    function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+    $('startBtn').addEventListener('click', async()=>{const btn=$('startBtn');btn.disabled=true; $('progressWrap').classList.add('show'); $('resultsPanel').classList.remove('show'); $('assistantLog').innerHTML=''; addBubble('<strong>收到配置。</strong><br>正在按当前画像整理候选人。'); const steps=['读取输入','执行核心关键词','检查同事沟通','写入审核队列']; const labels=['读取候选人资料…','检查 Python 核心条件…','跳过已和同事沟通的人…','生成可复核的审核记录…']; for(let i=0;i<steps.length;i++){ $('progressLabel').textContent=labels[i]; $('progressPercent').textContent=Math.round((i/steps.length)*100)+'%'; $('progressBar').style.width=Math.round((i/steps.length)*100)+'%'; document.querySelectorAll('#stepLine span')[i].classList.add('now'); if(i) document.querySelectorAll('#stepLine span')[i-1].classList.replace('now','done'); await sleep(430); } $('progressLabel').textContent='完成'; $('progressPercent').textContent='100%'; $('progressBar').style.width='100%'; document.querySelectorAll('#stepLine span').forEach(x=>{x.classList.remove('now');x.classList.add('done');}); await sleep(250); const rows=getRows(); renderRows(rows); addBubble(`<strong>本轮完成。</strong><br>已整理 ${rows.length} 条记录，结果可以导出为审核表。`); btn.disabled=false; });
+    $('exportBtn').addEventListener('click',()=>{if(!generatedRows.length)return; const headers=['记录时间','候选人姓名','卡片筛选','详情判断','判断依据','不足','参与期望度','联系状态']; const now=new Date().toISOString(); const lines=[headers,...generatedRows.map(r=>[now,r.name,r.card,r.detail,r.reason,r.missing,r.intent,r.status])].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')); const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='resume_review_queue.csv';a.click();URL.revokeObjectURL(a.href); addBubble('<strong>审核表已导出。</strong><br>你可以继续在 Excel 中补充“用户决定”和联系状态。'); });
+  </script>
+  <script src="/bridge.js"></script>
+</body>
+</html>

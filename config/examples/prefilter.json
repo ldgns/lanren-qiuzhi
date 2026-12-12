@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "job_name": "",
+  "include_keywords": [],
+  "exclude_keywords": [],
+  "major_keywords": [],
+  "school_keywords": [],
+  "major_policy": "optional",
+  "school_policy": "optional",
+  "non_match_action": "OPEN_DETAIL",
+  "min_include_hits": 1,
+  "skip_colleague_contacted": true
+}
